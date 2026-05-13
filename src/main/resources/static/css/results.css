@@ -1,0 +1,204 @@
+/* Основные стили для страницы результатов анализа рисков */
+
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.main-container {
+    padding: 30px 0;
+}
+
+.result-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    padding: 30px;
+    margin-bottom: 30px;
+}
+
+.chart-container {
+    position: relative;
+    height: 400px;
+    margin: 20px 0;
+}
+
+.chart-wrapper {
+    position: relative;
+}
+
+/* Карточки метрик */
+.metric-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.metric-value {
+    font-size: 36px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.metric-label {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* Таблица сравнения */
+.comparison-table {
+    font-size: 16px;
+}
+
+.comparison-table th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.better {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.improvement-badge {
+    background: #28a745;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-size: 18px;
+    font-weight: bold;
+    display: inline-block;
+    margin: 10px 0;
+}
+
+.decline-badge {
+    background: #ff9800;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-size: 18px;
+    font-weight: bold;
+    display: inline-block;
+    margin: 10px 0;
+}
+
+.worse {
+    color: #dc3545;
+    font-weight: normal;
+}
+
+/* Кнопки экспорта */
+.export-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+}
+
+/* Карточки VaR/CVaR */
+.var-card {
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.var-value {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 10px 0 5px;
+}
+
+.var-label {
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+.var-bg-primary {
+    background-color: rgba(13, 110, 253, 0.15);
+    color: #0d6efd;
+}
+
+.var-bg-success {
+    background-color: rgba(25, 135, 84, 0.15);
+    color: #198754;
+}
+
+.var-bg-danger {
+    background-color: rgba(220, 53, 69, 0.15);
+    color: #dc3545;
+}
+
+.var-bg-secondary {
+    background-color: rgba(108, 117, 125, 0.15);
+    color: #6c757d;
+}
+
+/* Risk status colors */
+.risk-critical {
+    color: #9c27b0;
+    font-weight: bold;
+}
+
+.risk-high {
+    color: #f44336;
+    font-weight: bold;
+}
+
+.risk-medium {
+    color: #ff9800;
+    font-weight: bold;
+}
+
+.risk-low {
+    color: #4caf50;
+    font-weight: bold;
+}
+
+.badge-critical {
+    background-color: #9c27b0;
+    color: white;
+}
+
+.badge-high {
+    background-color: #f44336;
+    color: white;
+}
+
+.badge-medium {
+    background-color: #ff9800;
+    color: white;
+}
+
+.badge-low {
+    background-color: #4caf50;
+    color: white;
+}
+
+/* Таблица примеров данных */
+.sample-data-table {
+    font-size: 14px;
+}
+
+.sample-data-table th {
+    background-color: #667eea;
+    color: white;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .metric-value {
+        font-size: 28px;
+    }
+    
+    .chart-container {
+        height: 300px;
+    }
+    
+    .result-card {
+        padding: 20px;
+    }
+}

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>История анализов</title>
+    
+    <!-- Bootstrap CSS -->
+    <link th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}" rel="stylesheet">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-container {
+            padding: 30px 0;
+        }
+        
+        .history-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        
+        .upload-item {
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .btn-view {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+        }
+        
+        .btn-view:hover {
+            opacity: 0.9;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container main-container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Header -->
+                <div class="text-center mb-4">
+                    <h1 class="display-5 fw-bold text-white">📜 История анализов</h1>
+                    <a href="/" class="btn btn-light btn-lg mt-2">⬅️ Вернуться к загрузке</a>
+                </div>
+                
+                <!-- History Card -->
+                <div class="history-card">
+                    <h3 class="mb-4">Все загрузки</h3>
+                    
+                    <div th:if="${uploads.empty}" class="text-center py-5">
+                        <div style="font-size: 64px;">📭</div>
+                        <h4 class="mt-3">Нет загрузок</h4>
+                        <p class="text-muted">Загрузите первый CSV файл для анализа</p>
+                        <a href="/" class="btn btn-primary btn-lg mt-3">Загрузить файл</a>
+                    </div>
+                    
+                    <div th:each="upload : ${uploads}" class="upload-item">
+                        <div class="row align-items-center">
+                            <div class="col-md-4">
+                                <h5 class="mb-1" th:text="${upload.fileName}"></h5>
+                                <small class="text-muted" th:text="'Загружен: ' + ${#temporals.format(upload.uploadDate, 'dd.MM.yyyy HH:mm')}"></small>
+                            </div>
+                            <div class="col-md-4">
+                                <span class="badge bg-primary fs-6" th:text="${upload.recordCount} + ' записей'"></span>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <a th:href="@{/results/{id}(id=${upload.id})}" class="btn btn-view btn-sm me-2">
+                                    👁️ Просмотр
+                                </a>
+                                <button class="btn btn-danger btn-sm" 
+                                        th:onclick="'deleteUpload(' + ${upload.id} + ')'">
+                                    🗑️ Удалить
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}"></script>
+    
+    <script>
+        async function deleteUpload(uploadId) {
+            if (!confirm('Вы уверены, что хотите удалить эту загрузку и все связанные данные?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/uploads/${uploadId}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Загрузка успешно удалена');
+                    location.reload();
+                } else {
+                    alert('Ошибка: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Ошибка при удалении: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

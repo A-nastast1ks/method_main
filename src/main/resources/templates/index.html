@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анализ Бизнес-Рисков</title>
+    
+    <!-- Bootstrap CSS -->
+    <link th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-container {
+            padding-top: 50px;
+            padding-bottom: 50px;
+        }
+        
+        .upload-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+        
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: #f8f9ff;
+        }
+        
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+            transform: translateY(-2px);
+        }
+        
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background: #e8ebff;
+        }
+        
+        .upload-icon {
+            font-size: 64px;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .btn-analyze {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-analyze:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .progress-container {
+            display: none;
+            margin-top: 30px;
+        }
+        
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+        
+        .info-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .format-example {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container main-container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Header -->
+                <div class="text-center mb-5">
+                    <h1 class="display-4 fw-bold text-white mb-3">
+                        📊 Анализ Бизнес-Рисков
+                    </h1>
+                    <p class="lead text-white-50">
+                        Сравнительный анализ методами цепей Маркова и Монте-Карло
+                    </p>
+                </div>
+                
+                <!-- Upload Card -->
+                <div class="upload-card">
+                    <h3 class="mb-4 text-center">Загрузка данных для анализа</h3>
+                    
+                    <!-- File Upload Area -->
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📁</div>
+                        <h5>Перетащите CSV файл сюда</h5>
+                        <p class="text-muted">или нажмите для выбора файла</p>
+                        <input type="file" id="fileInput" accept=".csv" style="display: none;">
+                    </div>
+                    
+                    <!-- Selected File Info -->
+                    <div id="fileInfo" class="mt-3" style="display: none;">
+                        <div class="alert alert-info">
+                            <strong>Выбран файл:</strong> <span id="fileName"></span>
+                            <button class="btn btn-sm btn-danger float-end" onclick="clearFile()">✕</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Options -->
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Шаги прогноза (Марков)</label>
+                            <input type="number" class="form-control" id="forecastSteps" value="10" min="1" max="50">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Количество симуляций (Монте-Карло)</label>
+                            <input type="number" class="form-control" id="simulationCount" value="10000" min="1000" max="100000" step="1000">
+                        </div>
+                    </div>
+                    
+                    <!-- Analyze Button -->
+                    <div class="text-center mt-4">
+                        <button class="btn btn-primary btn-analyze" id="analyzeBtn" onclick="uploadAndAnalyze()" disabled>
+                            🚀 Загрузить и запустить анализ
+                        </button>
+                    </div>
+                    
+                    <!-- Progress Indicator -->
+                    <div class="progress-container text-center" id="progressContainer">
+                        <div class="spinner-border text-primary mb-3" role="status">
+                            <span class="visually-hidden">Загрузка...</span>
+                        </div>
+                        <h5 id="progressText">Загрузка файла...</h5>
+                        <div class="progress mt-3">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 id="progressBar" 
+                                 role="progressbar" 
+                                 style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Result Link -->
+                    <div id="resultLink" class="mt-4 text-center" style="display: none;">
+                        <div class="alert alert-success">
+                            <h5>✅ Анализ завершен!</h5>
+                            <a href="#" class="btn btn-success btn-lg mt-2" id="viewResultsBtn">
+                                👁️ Посмотреть результаты
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Format Info -->
+                <div class="info-card">
+                    <h5>📋 Формат CSV файла</h5>
+                    <p>Файл должен содержать следующие колонки:</p>
+                    <ul>
+                        <li><strong>date</strong> - Дата (формат: YYYY-MM-DD)</li>
+                        <li><strong>category</strong> - Категория риска</li>
+                        <li><strong>value</strong> - Значение показателя</li>
+                        <li><strong>status</strong> - Статус риска (опционально)</li>
+                    </ul>
+                    
+                    <div class="format-example">
+                        date,category,value,status<br>
+                        2024-01-01,финансовый,23.5,низкий риск<br>
+                        2024-01-02,операционный,67.8,высокий риск<br>
+                        2024-01-03,рыночный,45.2,средний риск
+                    </div>
+                    
+                    <div class="mt-3">
+                        <a href="/sample_data.csv" class="btn btn-outline-primary btn-sm" download>
+                            ⬇️ Скачать пример файла
+                        </a>
+                        <a href="/history" class="btn btn-outline-secondary btn-sm float-end">
+                            📜 История анализов
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}"></script>
+    
+    <!-- Custom JS -->
+    <script>
+        let selectedFile = null;
+        
+        // Upload area interactions
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+        
+        function handleFileSelect(file) {
+            if (!file.name.endsWith('.csv')) {
+                alert('Пожалуйста, выберите CSV файл');
+                return;
+            }
+            
+            selectedFile = file;
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileInfo').style.display = 'block';
+            document.getElementById('analyzeBtn').disabled = false;
+        }
+        
+        function clearFile() {
+            selectedFile = null;
+            fileInput.value = '';
+            document.getElementById('fileInfo').style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = true;
+            document.getElementById('resultLink').style.display = 'none';
+        }
+        
+        async function uploadAndAnalyze() {
+            if (!selectedFile) {
+                alert('Пожалуйста, выберите файл');
+                return;
+            }
+            
+            const forecastSteps = document.getElementById('forecastSteps').value;
+            const simulationCount = document.getElementById('simulationCount').value;
+            
+            // Show progress
+            document.getElementById('progressContainer').style.display = 'block';
+            document.getElementById('analyzeBtn').disabled = true;
+            document.getElementById('resultLink').style.display = 'none';
+            
+            try {
+                // Step 1: Upload file
+                updateProgress(10, 'Загрузка файла...');
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+                
+                const uploadResponse = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const uploadResult = await uploadResponse.json();
+                
+                if (!uploadResult.success) {
+                    throw new Error(uploadResult.message);
+                }
+                
+                updateProgress(40, 'Файл загружен. Запуск анализа...');
+                
+                // Step 2: Run analysis
+                const analyzeResponse = await fetch(
+                    `/api/analyze/${uploadResult.uploadId}?forecastSteps=${forecastSteps}&simulationCount=${simulationCount}`,
+                    {
+                        method: 'POST'
+                    }
+                );
+                
+                const analyzeResult = await analyzeResponse.json();
+                
+                if (!analyzeResult.success) {
+                    throw new Error(analyzeResult.message);
+                }
+                
+                updateProgress(100, 'Анализ завершен!');
+                
+                // Show result link
+                setTimeout(() => {
+                    document.getElementById('progressContainer').style.display = 'none';
+                    document.getElementById('resultLink').style.display = 'block';
+                    document.getElementById('viewResultsBtn').href = `/results/${uploadResult.uploadId}`;
+                }, 500);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Ошибка: ' + error.message);
+                document.getElementById('progressContainer').style.display = 'none';
+                document.getElementById('analyzeBtn').disabled = false;
+            }
+        }
+        
+        function updateProgress(percent, text) {
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressText').textContent = text;
+        }
+    </script>
+</body>
+</html>

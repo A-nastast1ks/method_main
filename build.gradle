@@ -1,0 +1,61 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.0.6'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.bank'
+version = '0.0.1-SNAPSHOT'
+description = 'method'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Spring Boot Web для REST API и веб-страниц
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    
+    // Thymeleaf для шаблонизации HTML
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    
+    // Spring Data JPA для работы с базой данных
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    
+    // H2 Database для разработки (можно заменить на PostgreSQL для продакшена)
+    runtimeOnly 'com.h2database:h2'
+    
+    // Apache Commons CSV для парсинга CSV файлов
+    implementation 'org.apache.commons:commons-csv:1.10.0'
+    
+    // Apache Commons Math для матричных вычислений (цепи Маркова)
+    implementation 'org.apache.commons:commons-math3:3.6.1'
+    
+    // Lombok для упрощения кода моделей
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    
+    // Validation для валидации данных
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    
+    // Jackson для работы с JSON (уже включен в spring-boot-starter-web, но добавляем явно)
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    
+    // WebJars для Bootstrap (Chart.js подключим через CDN)
+    implementation 'org.webjars:bootstrap:5.3.2'
+    implementation 'org.webjars:webjars-locator-core'
+    
+    // Тестовые зависимости
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
